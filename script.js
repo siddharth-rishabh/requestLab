@@ -5,8 +5,7 @@ const responseBox = document.querySelector(".response");
 const resStatus = document.querySelector(".status");
 const headerKey = document.querySelector(".key");
 const headerValue = document.querySelector(".value");
-const reqBody = document.querySelector(".body");
-
+const timing = document.querySelector(".time");
 
 function getHeaders(){
     const headers = {};
@@ -14,6 +13,22 @@ function getHeaders(){
         headers[headerKey.value.trim()] = headerValue.value.trim();
     }
     return headers;
+}
+
+function getBody(){
+
+    const bodyText = document.querySelector(".body").value.trim();
+    let reqBody ="";
+
+    if(method.value === "GET" || method.value ==="DELETE"){
+        return undefined;
+    }
+            if(bodyText ===""){
+                reqBody={};
+            }else{
+                reqBody = JSON.parse(bodyText);
+            }
+        return reqBody;
 }
 
 console.log(getHeaders());
@@ -24,14 +39,22 @@ btn.addEventListener("click", async function(e){
     if(url.value.trim()!==""){
         console.log("URL: "+ url.value);
         console.log("Method: "+ method.value);
-        console.log("Body: "+ reqBody.value);
-        
-    
+
         try{
-            const response = await fetch(url.value,{
-                method: method.value,
-                headers: getHeaders(),
-            });
+           const options ={
+            method: method.value,
+            headers: getHeaders(),    
+           }
+           const body = getBody();
+           if(body!=undefined){
+            options.body= JSON.stringify(body);
+           };
+           const startTime = performance.now();
+            const response = await fetch(url.value, options);
+           const endTime = performance.now();
+           const duration = endTime - startTime;
+           timing.textContent = duration.toFixed(2) + " ms";
+
         if(!response.ok){
         throw new Error("HTTP Error: " +response.status);
         }
